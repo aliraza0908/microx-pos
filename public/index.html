@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Micro X Smart POS</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="loginView" class="login-wrap">
+  <form id="loginForm" class="login-card">
+    <div class="logo">MX</div>
+    <h1>Micro X Smart POS</h1>
+    <p class="muted">The shop system that thinks — udhaar, expiry, dead stock and reordering handled by built-in intelligence.</p>
+    <label>Username<input id="loginUser" autocomplete="username" required></label>
+    <label>Password<input id="loginPass" type="password" autocomplete="current-password" required></label>
+    <button class="btn primary big" type="submit">Sign in</button>
+    <p id="loginError" class="error"></p>
+    <p class="muted small">Demo: admin / admin123 &nbsp;•&nbsp; cashier / cashier123</p>
+  </form>
+</div>
+
+<div id="appView" class="hidden">
+  <aside class="sidebar">
+    <div class="brand"><div class="logo small">MX</div><div><strong>Micro X</strong><span>Smart POS</span></div></div>
+    <nav id="mainNav">
+      <button data-view="pos" class="active">🧾 Cashier <kbd>F2</kbd></button>
+      <button data-view="dashboard">📊 Dashboard</button>
+      <button data-view="inventory">📦 Inventory</button>
+      <button data-view="customers">👥 Customers &amp; Udhaar</button>
+      <button data-view="ai">🤖 AI Insights</button>
+      <button data-view="sales">🧾 Sales &amp; Refunds</button>
+      <button data-view="audit" class="admin-only">🛡️ Audit Log</button>
+    </nav>
+    <div class="sidebar-foot">
+      <div id="userInfo" class="muted small"></div>
+      <button id="logoutBtn" class="btn ghost">Sign out</button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <!-- POS -->
+    <section id="view-pos" class="view">
+      <div class="pos-grid">
+        <div class="pos-left">
+          <div class="search-row">
+            <input id="productSearch" placeholder="Search product… or scan barcode and press Enter  (F2)" autocomplete="off">
+            <select id="categoryFilter"><option value="">All categories</option></select>
+          </div>
+          <div id="productGrid" class="product-grid"></div>
+        </div>
+        <div class="cart-panel">
+          <div class="cart-head">
+            <h2>Cart</h2>
+            <div>
+              <button id="holdBtn" class="btn ghost small">Hold</button>
+              <button id="heldBtn" class="btn ghost small">Held (<span id="heldCount">0</span>)</button>
+              <button id="clearCartBtn" class="btn ghost small">Clear</button>
+            </div>
+          </div>
+          <select id="customerSelect"><option value="">Walk-in customer</option></select>
+          <div id="cartItems" class="cart-items"><p class="muted">Cart is empty — click a product or scan a barcode.</p></div>
+          <div class="cart-controls">
+            <label>Discount %<input id="discountPct" type="number" min="0" max="100" value="0"></label>
+            <label>Tax %<input id="taxPct" type="number" min="0" max="50" value="0"></label>
+          </div>
+          <div id="cartTotals" class="cart-totals"></div>
+          <div class="pay-grid">
+            <label>Cash<input id="payCash" type="number" min="0" placeholder="0"></label>
+            <label>Card<input id="payCard" type="number" min="0" placeholder="0"></label>
+            <label>JazzCash<input id="payJazz" type="number" min="0" placeholder="0"></label>
+            <label>Easypaisa<input id="payEasy" type="number" min="0" placeholder="0"></label>
+            <label>Udhaar<input id="payUdhaar" type="number" min="0" placeholder="0"></label>
+          </div>
+          <div id="changeLine" class="change-line"></div>
+          <button id="checkoutBtn" class="btn primary big">Complete Sale <kbd>F9</kbd></button>
+          <p id="checkoutMsg" class="error"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Dashboard -->
+    <section id="view-dashboard" class="view hidden">
+      <h1>Today at your shop</h1>
+      <div id="dashCards" class="stat-grid"></div>
+      <div class="panel-grid">
+        <div class="panel"><h3>Hourly sales</h3><div id="hourlyChart" class="bars"></div></div>
+        <div class="panel"><h3>Payment mix</h3><div id="paymentMix"></div></div>
+        <div class="panel"><h3>Top products (7 days)</h3><div id="topProducts"></div></div>
+      </div>
+    </section>
+
+    <!-- Inventory -->
+    <section id="view-inventory" class="view hidden">
+      <div class="row-between"><h1>Inventory</h1>
+        <div class="admin-only">
+          <button id="addProductBtn" class="btn primary">+ Product</button>
+          <button id="poBtn" class="btn">Purchase Order</button>
+        </div>
+      </div>
+      <input id="invSearch" placeholder="Search inventory…" class="wide-search">
+      <div class="panel"><table id="invTable" class="table"></table></div>
+      <h3>Purchase orders</h3>
+      <div class="panel"><table id="poTable" class="table"></table></div>
+    </section>
+
+    <!-- Customers -->
+    <section id="view-customers" class="view hidden">
+      <div class="row-between"><h1>Customers &amp; Udhaar Ledger</h1>
+        <button id="addCustomerBtn" class="btn primary">+ Customer</button></div>
+      <div class="panel"><table id="custTable" class="table"></table></div>
+    </section>
+
+    <!-- AI -->
+    <section id="view-ai" class="view hidden">
+      <h1>🤖 AI Insights</h1>
+      <p class="muted" id="aiNote"></p>
+      <div class="panel-grid">
+        <div class="panel"><h3>⚠️ Urgent alerts (priority queue)</h3><div id="aiAlerts"></div></div>
+        <div class="panel"><h3>🛒 Bought together (basket analysis)</h3><div id="aiAssoc"></div></div>
+        <div class="panel"><h3>💀 Dead stock — stuck capital</h3><div id="aiDead"></div></div>
+        <div class="panel"><h3>🚨 Unusual discounts (anomaly detection)</h3><div id="aiAnomalies"></div></div>
+      </div>
+      <h3>Demand forecast &amp; smart reorder</h3>
+      <div class="panel"><table id="forecastTable" class="table"></table></div>
+      <h3>ABC analysis — where your money actually comes from</h3>
+      <div class="panel"><table id="abcTable" class="table"></table></div>
+    </section>
+
+    <!-- Sales -->
+    <section id="view-sales" class="view hidden">
+      <h1>Recent sales</h1>
+      <div class="panel"><table id="salesTable" class="table"></table></div>
+    </section>
+
+    <!-- Audit -->
+    <section id="view-audit" class="view hidden">
+      <h1>Audit log</h1>
+      <div class="panel"><table id="auditTable" class="table"></table></div>
+    </section>
+  </main>
+</div>
+
+<div id="modal" class="modal hidden"><div class="modal-card" id="modalCard"></div></div>
+<div id="receipt" class="hidden"></div>
+<script src="app.js"></script>
+</body>
+</html>

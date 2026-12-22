@@ -1,0 +1,8 @@
+pos.db
+pos.db-wal
+pos.db-shm
+*.db
+*.db-wal
+*.db-shm
+node_modules/
+.env
