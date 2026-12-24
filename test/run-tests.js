@@ -22,6 +22,11 @@ test('discount never exceeds subtotal', () => {
   assert.strictEqual(t.discount, 100);
   assert.strictEqual(t.total, 0);
 });
+test('negative discount input never raises the total', () => {
+  const t = algo.cartTotals([{ price: 100, qty: 1 }], { discountFlat: -50 });
+  assert.strictEqual(t.discount, 0);
+  assert.strictEqual(t.total, 100);
+});
 
 console.log('Search');
 test('ranked fuzzy search puts exact/prefix first', () => {
@@ -32,6 +37,11 @@ test('ranked fuzzy search puts exact/prefix first', () => {
 });
 test('subsequence match (sgr -> Sugar)', () => {
   assert.ok(algo.fuzzyScore('sgr', 'Sugar 1kg') > 0);
+});
+test('multi-word search matches every word in any order', () => {
+  const items = [{ name: 'Sugar 1kg' }, { name: 'Sugar 500g' }, { name: 'Salt 1kg' }];
+  const r = algo.rankedSearch('1kg sugar', items, ['name']);
+  assert.deepStrictEqual(r.map(i => i.name), ['Sugar 1kg']);
 });
 test('binary search finds barcode, misses cleanly', () => {
   const sorted = [{ barcode: '111' }, { barcode: '222' }, { barcode: '333' }];
